@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # Build context: the repository root (the service depends on libs/python/ironmesh-wire):
 #   docker build -f services/anomaly/Dockerfile -t ironmesh-anomaly .
-ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 
-FROM ${PYTHON_IMAGE} AS build
+FROM python:3.12-slim-bookworm AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
@@ -17,7 +16,7 @@ RUN pip install --upgrade pip \
  && pip uninstall -y pip setuptools wheel \
  && find /opt/venv -name '__pycache__' -prune -exec rm -rf {} +
 
-FROM ${PYTHON_IMAGE} AS runtime
+FROM python:3.12-slim-bookworm AS runtime
 LABEL org.opencontainers.image.title="ironmesh-anomaly" \
       org.opencontainers.image.description="IronMesh runtime anomaly and threat detection" \
       org.opencontainers.image.source="https://github.com/lumidren/IoT-Security-Framework"
