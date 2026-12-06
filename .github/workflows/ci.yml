@@ -811,18 +811,27 @@ jobs:
           version: v3.16.3
       - name: helm lint + template | kubeconform
         run: |
-          helm repo add emqx https://repos.emqx.io/charts
-          helm repo add redpanda https://charts.redpanda.com
-          helm dependency update deploy/helm/ironmesh
-          mkdir -p rendered
-          for env in "" staging prod; do
-            args=(-f deploy/helm/ironmesh/values.yaml)
-            [ -n "${env}" ] && args+=(-f "deploy/helm/ironmesh/values-${env}.yaml")
-            helm lint deploy/helm/ironmesh --kube-version 1.31.0 "${args[@]}"
-            helm template ironmesh deploy/helm/ironmesh -n ironmesh --kube-version 1.31.0 "${args[@]}" > "rendered/helm-${env:-default}.yaml"
-          done
-          docker run --rm -v "${PWD}/rendered:/rendered:ro" "${KUBECONFORM_IMAGE}" \
-            -strict -summary -ignore-missing-schemas -kubernetes-version 1.31.0 /rendered
+          set -o pipefail
+          log="${RUNNER_TEMP}/helm.log"
+          status=0
+          {
+            helm repo add emqx https://repos.emqx.io/charts
+            helm repo add redpanda https://charts.redpanda.com
+            helm dependency update deploy/helm/ironmesh
+            mkdir -p rendered
+            for env in "" staging prod; do
+              args=(-f deploy/helm/ironmesh/values.yaml)
+              [ -n "${env}" ] && args+=(-f "deploy/helm/ironmesh/values-${env}.yaml")
+              helm lint deploy/helm/ironmesh --kube-version 1.31.0 "${args[@]}"
+              helm template ironmesh deploy/helm/ironmesh -n ironmesh --kube-version 1.31.0 "${args[@]}" > "rendered/helm-${env:-default}.yaml"
+            done
+            docker run --rm -v "${PWD}/rendered:/rendered:ro" "${KUBECONFORM_IMAGE}" \
+              -strict -summary -ignore-missing-schemas -kubernetes-version 1.31.0 /rendered
+          } 2>&1 | tee "${log}" || status=$?
+          # Lint errors, render failures and schema violations as annotations (logs need sign-in).
+          [ "${status}" -eq 0 ] || python3 scripts/ci/annotate.py lines "${log}" \
+            '\[ERROR\]|^Error|[Ee]rror:|is invalid|failed|^Summary:' --title "helm | kubeconform"
+          exit "${status}"
       - uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
         with:
           version: v1.31.4
