@@ -25,6 +25,8 @@ from pathlib import PurePosixPath
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 PER_FINDING = 8
+MAX_ANNOTATIONS = 10  # error annotations GitHub keeps per step
+SUMMARY_CHARS = 3800  # below GitHub's ~4 KiB message cap
 
 
 def _esc(text: str) -> str:
@@ -39,13 +41,34 @@ def _path(prefix: str, path: str) -> str:
     return str(PurePosixPath(prefix) / path) if prefix else path
 
 
+def _chunks(lines: list[str], limit: int) -> list[str]:
+    """Join lines into blocks of at most ``limit`` characters (a longer line is cut)."""
+    out: list[str] = []
+    cur = ""
+    for line in (ln[:limit] for ln in lines):
+        if cur and len(cur) + 1 + len(line) > limit:
+            out.append(cur)
+            cur = line
+        else:
+            cur = f"{cur}\n{line}" if cur else line
+    if cur:
+        out.append(cur)
+    return out
+
+
 def _emit(tool: str, findings: list[tuple[str, str, str, str]]) -> None:
     """findings: (file, line, title, message)."""
     if not findings:
         return
-    summary = "\n".join(f"{f}:{ln} {t}: {m}" for f, ln, t, m in findings)
-    print(f"::error title={tool}: {len(findings)} finding(s)::{_esc(summary[:60000])}")
-    for f, ln, t, m in findings[:PER_FINDING]:
+    # GitHub cuts each annotation message at about 4 KiB, so the summary is split into parts
+    # (each of the 10 error annotations a step may emit is used before per-finding ones).
+    parts = _chunks([f"{f}:{ln} {t}: {m}" for f, ln, t, m in findings], SUMMARY_CHARS)
+    shown = parts[:MAX_ANNOTATIONS]
+    for i, part in enumerate(shown, 1):
+        label = f" ({i}/{len(parts)})" if len(parts) > 1 else ""
+        print(f"::error title={tool}: {len(findings)} finding(s){label}::{_esc(part)}")
+    per_finding = max(0, min(PER_FINDING, MAX_ANNOTATIONS - len(shown)))
+    for f, ln, t, m in findings[:per_finding]:
         loc = f"file={f}," if f else ""
         loc += f"line={ln}," if ln else ""
         print(f"::error {loc}title={t}::{_esc(m[:3000])}")
