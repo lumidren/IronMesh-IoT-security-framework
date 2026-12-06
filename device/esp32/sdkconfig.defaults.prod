@@ -37,6 +37,8 @@ CONFIG_LOG_MAXIMUM_LEVEL_NONE=y
 CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y
 CONFIG_ESP_SYSTEM_PANIC_SILENT_REBOOT=y
 CONFIG_ESP_DEBUG_OCDAWARE=n
+# ESP-IDF enables the GDB stub component by default; nothing may halt into a debugger here.
+CONFIG_ESP_GDBSTUB_ENABLED=n
 CONFIG_APPTRACE_DEST_NONE=y
 
 # Anti-rollback with the eFuse secure version (32 one-time bits = 32 security epochs; the
