@@ -6,16 +6,15 @@ on:
   schedule:
     - cron: "15 1 * * *"
   workflow_dispatch:
-  # A change to the compose stack, the demo scripts or the EMQX <-> policy hook contract runs the
-  # load smoke immediately (the other nightly jobs stay on the schedule), so the README quickstart
-  # is exercised on every such change.
+  # A change to the compose stack, the demo scripts or any service the stack builds from source
+  # runs the load smoke immediately (the other nightly jobs stay on the schedule), so the README
+  # quickstart is exercised on every such change.
   push:
     branches: [main]
     paths:
       - deploy/docker/**
       - scripts/demo/**
-      - services/policy/deploy/emqx/**
-      - services/policy/internal/hooks/**
+      - services/**
       - .github/workflows/nightly.yml
 
 permissions:
