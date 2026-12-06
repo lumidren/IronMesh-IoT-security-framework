@@ -12,6 +12,7 @@ flash encryption (release mode), ROM-download/JTAG lockdown or anti-rollback.
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import sys
@@ -111,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
         print("check_prod_config: production profile REJECTED:", file=sys.stderr)
         for pr in problems:
             print(f"  - {pr}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":  # readable without the job log
+            print(f"::error title=check_prod_config ({paths[0].name})::" + "%0A".join(problems))
         return 1
     print(f"check_prod_config: OK ({', '.join(p.name for p in paths)})")
     return 0
