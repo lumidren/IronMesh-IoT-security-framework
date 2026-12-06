@@ -25,6 +25,10 @@ LABEL org.opencontainers.image.title="ironmesh-ota" \
 # setuptools and wheel are unused, and pip vendors an old setuptools pkg_resources that scanners
 # report as CVE-2025-47273, so all three are removed (as in the anomaly image).
 RUN python -m pip uninstall --yes pip setuptools wheel
+# Pick up Debian security updates released after the base image was built (as in the registry).
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 ota \
  && useradd --system --uid 10001 --gid ota --home-dir /nonexistent --shell /usr/sbin/nologin ota \
  && mkdir -p /var/lib/ironmesh/ota/artifacts \

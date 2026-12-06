@@ -21,6 +21,10 @@ FROM ${PYTHON_IMAGE} AS runtime
 LABEL org.opencontainers.image.title="ironmesh-anomaly" \
       org.opencontainers.image.description="IronMesh runtime anomaly and threat detection" \
       org.opencontainers.image.source="https://github.com/lumidren/IoT-Security-Framework"
+# Pick up Debian security updates released after the base image was built (as in the registry).
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 ironmesh \
  && useradd --system --uid 10001 --gid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin ironmesh \
  && mkdir -p /var/lib/ironmesh/anomaly/models \
