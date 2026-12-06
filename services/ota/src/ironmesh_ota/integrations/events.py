@@ -3,6 +3,7 @@ registry) and ``AuditEvent`` records for ``im.audit`` (API_CONTRACT §6)."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -52,20 +53,28 @@ class LoggingEventPublisher:
 
 class KafkaEventPublisher:  # pragma: no cover - requires Redpanda; exercised in CI compose tests
     def __init__(self, bootstrap: str, *, ssl: bool = False) -> None:
-        from aiokafka import AIOKafkaProducer
-
-        self._producer = AIOKafkaProducer(
-            bootstrap_servers=bootstrap,
-            security_protocol="SSL" if ssl else "PLAINTEXT",
-            enable_idempotence=True,
-            acks="all",
-        )
+        # aiokafka binds a client to the event loop running when it is constructed (0.12+ refuses
+        # construction outside one), so the producer is created on first use inside the app loop.
+        self._bootstrap = bootstrap
+        self._ssl = ssl
+        self._producer: Any = None
         self._started = False
+        self._start_lock = asyncio.Lock()
 
     async def publish(self, event: BusEvent) -> None:
         if not self._started:
-            await self._producer.start()
-            self._started = True
+            async with self._start_lock:
+                if not self._started:
+                    from aiokafka import AIOKafkaProducer
+
+                    self._producer = AIOKafkaProducer(
+                        bootstrap_servers=self._bootstrap,
+                        security_protocol="SSL" if self._ssl else "PLAINTEXT",
+                        enable_idempotence=True,
+                        acks="all",
+                    )
+                    await self._producer.start()
+                    self._started = True
         await self._producer.send_and_wait(
             event.topic,
             json.dumps(event.value, separators=(",", ":")).encode(),
