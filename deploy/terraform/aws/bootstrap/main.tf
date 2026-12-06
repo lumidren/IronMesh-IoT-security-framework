@@ -91,6 +91,8 @@ locals {
 #------------------------------------------------------------------------------
 
 data "aws_iam_policy_document" "state_key" {
+  #checkov:skip=CKV_AWS_111:KMS key policy: resources "*" is the key the policy is attached to
+  #checkov:skip=CKV_AWS_356:KMS key policy: resources "*" is the key the policy is attached to
   statement {
     sid       = "KeyAdministrationThroughIam"
     actions   = local.state_key_admin_actions
@@ -145,6 +147,10 @@ resource "aws_kms_alias" "state" {
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_144:accepted: Terraform state is versioned and KMS-encrypted, not replicated
+  #checkov:skip=CKV2_AWS_62:accepted: no consumer subscribes to bucket events
+  #checkov:skip=CKV2_AWS_61:accepted: every state version is kept, no expiry
+  #checkov:skip=CKV_AWS_18:accepted: no server access logging on the state bucket
   bucket = local.bucket_name
 
   tags = {

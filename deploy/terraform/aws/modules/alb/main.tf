@@ -127,6 +127,7 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_v4" {
+  #checkov:skip=CKV_AWS_260:port 80 only reaches the HTTP-to-HTTPS 301 redirect listener
   for_each = toset(["80", "443"])
 
   security_group_id = aws_security_group.alb.id
@@ -168,6 +169,7 @@ resource "aws_security_group" "nlb" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "nlb_v4" {
+  #checkov:skip=CKV_AWS_260:port 80 serves CRLs, which RFC 5280 distribution points fetch over plain HTTP
   for_each = toset(["80", "443", "8883"])
 
   security_group_id = aws_security_group.nlb.id
@@ -247,6 +249,7 @@ resource "aws_cloudwatch_log_group" "waf" {
 }
 
 resource "aws_wafv2_web_acl" "this" {
+  #checkov:skip=CKV_AWS_192:AWSManagedRulesKnownBadInputsRuleSet (Log4j) is applied through the dynamic managed_rule_groups block
   name        = "${var.name_prefix}-edge"
   description = "IronMesh public API/console protection"
   scope       = "REGIONAL"
@@ -353,6 +356,7 @@ resource "aws_wafv2_web_acl_logging_configuration" "this" {
 #trivy:ignore:AWS-0053
 #trivy:ignore:AVD-AWS-0053
 resource "aws_lb" "alb" {
+  #checkov:skip=CKV2_AWS_76:the attached web ACL applies AWSManagedRulesKnownBadInputsRuleSet through a dynamic block
   name               = "${var.name_prefix}-edge-alb"
   load_balancer_type = "application"
   internal           = false
@@ -381,6 +385,7 @@ resource "aws_wafv2_web_acl_association" "alb" {
 }
 
 resource "aws_lb_target_group" "alb" {
+  #checkov:skip=CKV_AWS_378:TLS terminates at the ALB; targets are pod IPs inside the VPC behind security groups
   for_each = local.alb_targets
 
   name                          = "${var.name_prefix}-${each.key}"
@@ -468,6 +473,8 @@ resource "aws_lb_listener_rule" "host" {
 #trivy:ignore:AWS-0053
 #trivy:ignore:AVD-AWS-0053
 resource "aws_lb" "nlb" {
+  #checkov:skip=CKV_AWS_91:TCP passthrough (device mTLS ends at EMQX/PKI): NLB access logs exist only for TLS listeners
+  #checkov:skip=CKV2_AWS_20:network load balancer, TCP only: port 80 serves plain-HTTP CRLs, nothing to redirect
   name               = "${var.name_prefix}-edge-nlb"
   load_balancer_type = "network"
   internal           = false

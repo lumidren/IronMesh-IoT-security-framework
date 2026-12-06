@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1.7
+# checkov:skip=CKV_DOCKER_2:one-shot init job that exits after creating the dev PKI; nothing to health-check
 # pki-init: pkictl (built from services/pki) on a minimal shell image for the compose dev PKI.
 # Build context: the repository root (docker-compose.yml sets it).
 FROM golang:1.27-alpine AS build

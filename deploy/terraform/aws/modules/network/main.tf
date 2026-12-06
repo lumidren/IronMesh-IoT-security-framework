@@ -1,4 +1,5 @@
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:local.azs takes the first az_count names; new zones get later letters and do not change that slice
   state = "available"
 
   filter {

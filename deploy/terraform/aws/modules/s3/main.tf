@@ -87,6 +87,7 @@ data "aws_iam_policy_document" "require_kms" {
 #------------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "artifacts" {
+  #checkov:skip=CKV2_AWS_62:accepted: no consumer subscribes to bucket events
   bucket              = local.artifacts_bucket
   object_lock_enabled = true
 
@@ -204,6 +205,9 @@ resource "aws_s3_bucket_policy" "artifacts" {
 #------------------------------------------------------------------------------
 
 data "aws_iam_policy_document" "replica_key" {
+  #checkov:skip=CKV_AWS_109:KMS key policy: resources "*" is the key the policy is attached to
+  #checkov:skip=CKV_AWS_111:KMS key policy: resources "*" is the key the policy is attached to
+  #checkov:skip=CKV_AWS_356:KMS key policy: resources "*" is the key the policy is attached to
   count = var.enable_replication ? 1 : 0
 
   statement {
@@ -241,6 +245,8 @@ resource "aws_kms_alias" "replica" {
 }
 
 resource "aws_s3_bucket" "artifacts_replica" {
+  #checkov:skip=CKV2_AWS_62:accepted: no consumer subscribes to bucket events
+  #checkov:skip=CKV_AWS_18:accepted: the replica copy has no server access logging
   count    = var.enable_replication ? 1 : 0
   provider = aws.replica
 
@@ -532,6 +538,8 @@ resource "aws_s3_bucket_replication_configuration" "artifacts" {
 #------------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "backups" {
+  #checkov:skip=CKV_AWS_144:accepted: Object Lock and versioning protect backups; no cross-region copy
+  #checkov:skip=CKV2_AWS_62:accepted: no consumer subscribes to bucket events
   bucket              = local.backups_bucket
   object_lock_enabled = true
 
@@ -651,6 +659,9 @@ resource "aws_s3_bucket_policy" "backups" {
 #------------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "logs" {
+  #checkov:skip=CKV_AWS_144:accepted: access logs are not replicated
+  #checkov:skip=CKV2_AWS_62:accepted: no consumer subscribes to bucket events
+  #checkov:skip=CKV_AWS_145:ALB access logs require SSE-S3, so this bucket cannot use SSE-KMS
   bucket = local.logs_bucket
 
   tags = {

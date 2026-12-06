@@ -603,6 +603,7 @@ resource "aws_kms_alias" "symmetric" {
 #------------------------------------------------------------------------------
 
 resource "aws_secretsmanager_secret" "firmware_signing_key" {
+  #checkov:skip=CKV2_AWS_57:signing key rotated only by the key ceremony (devices pin it); automatic rotation would break verification
   name                    = "${var.secrets_path_prefix}ota/firmware-signing-key"
   description             = "Ed25519 (and optional ML-DSA-65) firmware signing private keys, wrapped by ${aws_kms_alias.symmetric["firmware_kek"].name}. Written by the ceremony role only."
   kms_key_id              = aws_kms_key.symmetric["firmware_kek"].arn
@@ -665,6 +666,7 @@ resource "aws_secretsmanager_secret_policy" "firmware_signing_key" {
 #------------------------------------------------------------------------------
 
 resource "aws_secretsmanager_secret" "bundle_signing_key" {
+  #checkov:skip=CKV2_AWS_57:signing key rotated only by the key ceremony (devices pin it); automatic rotation would break verification
   name                    = "${var.secrets_path_prefix}pki/bundle-signing-key"
   description             = "Ed25519 PKI bundle signing seed, wrapped by ${aws_kms_alias.symmetric["bundle_kek"].name}. Written by the ceremony role only."
   kms_key_id              = aws_kms_key.symmetric["bundle_kek"].arn

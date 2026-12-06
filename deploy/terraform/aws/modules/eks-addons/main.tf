@@ -182,6 +182,7 @@ resource "helm_release" "cert_manager" {
 #------------------------------------------------------------------------------
 
 data "aws_iam_policy_document" "external_dns" {
+  #checkov:skip=CKV_AWS_356:Route53 List* actions support no resource-level permissions; writes are scoped to the zone
   statement {
     actions   = ["route53:ChangeResourceRecordSets"]
     resources = ["arn:${var.partition}:route53:::hostedzone/${var.dns_zone_id}"]

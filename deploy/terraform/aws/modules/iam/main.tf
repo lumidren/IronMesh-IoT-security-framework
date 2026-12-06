@@ -350,6 +350,7 @@ resource "aws_iam_role_policy" "anomaly" {
 #------------------------------------------------------------------------------
 
 data "aws_iam_policy_document" "backup" {
+  #checkov:skip=CKV_AWS_356:kms:ListAliases supports no resource-level permissions; every other statement is scoped
   statement {
     sid       = "ListBuckets"
     actions   = ["s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning", "s3:GetBucketReplication", "s3:GetBucketObjectLockConfiguration"]
