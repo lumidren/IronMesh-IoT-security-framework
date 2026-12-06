@@ -705,6 +705,11 @@ services:
       OTA_OIDC_JWKS_URL: http://console:8180/realms/ironmesh/protocol/openid-connect/certs
       OTA_INTERNAL_TOKEN: ${OTA_INTERNAL_TOKEN:?}
       OTA_SERVICE_PUBLIC_KEYS_DIR: /etc/ironmesh/trust/service-pubkeys
+      # ES256 service JWTs (iss=sub=ota) for the PKI management API. pki-init trusts the public key
+      # of this TLS key (service-pubkeys/ota.pem in jwt-signers.pem). Without it OTA sent
+      # OTA_INTERNAL_TOKEN as the bearer, which the PKI rejects as a malformed JWT (401), so the
+      # firmware keys never reached the tenant policy and the demo seed timed out.
+      OTA_SERVICE_TOKEN_KEY_FILE: /etc/ironmesh/tls/tls.key
       # Campaign target resolution and OtaNotify downlink requests (the registry signs them);
       # bearer = the "ota" entry of REGISTRY_INTERNAL_TOKENS.
       OTA_REGISTRY_URL: http://registry:8000
