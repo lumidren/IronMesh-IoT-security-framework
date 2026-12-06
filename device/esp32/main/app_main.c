@@ -38,7 +38,7 @@ static const char *TAG = "ironmesh";
  * esp_secure_cert partition (TLV USER_DATA_1, HARDWARE_SETUP.md section 3) - never compiled in. */
 static esp_err_t bundle_pubkey(uint8_t out[32])
 {
-    esp_secure_cert_tlv_config_t tlv = {.type = ESP_SECURE_CERT_USER_DATA_1_TLV,
+    esp_secure_cert_tlv_config_t tlv = {.type = ESP_SECURE_CERT_USER_DATA_1,
                                         .subtype = ESP_SECURE_CERT_SUBTYPE_0};
     esp_secure_cert_tlv_info_t info = {0};
     esp_err_t e = esp_secure_cert_get_tlv_info(&tlv, &info);
@@ -252,7 +252,11 @@ void app_main(void)
     cfg.fw_size = fw_size;
     cfg.slot_size = 0x2E0000;
     ESP_ERROR_CHECK(bundle_pubkey(cfg.bundle_pubkey));
-    cfg.require_pq = IS_ENABLED(CONFIG_IRONMESH_REQUIRE_PQ);
+#ifdef CONFIG_IRONMESH_REQUIRE_PQ /* a bool Kconfig symbol set to n is left undefined */
+    cfg.require_pq = true;
+#else
+    cfg.require_pq = false;
+#endif
     cfg.telemetry_interval_s = CONFIG_IRONMESH_TELEMETRY_INTERVAL_S;
     cfg.ringbuf_slot_size = 512;
     cfg.bootstrap_kid = s_bootstrap_kid;
