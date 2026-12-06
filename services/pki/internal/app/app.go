@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/lumidren/IoT-Security-Framework/services/pki/internal/bundlekey"
@@ -369,7 +370,7 @@ func loadJWTKeys(path string) ([]*ecdsa.PublicKey, error) {
 	if path == "" {
 		return nil, nil
 	}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}

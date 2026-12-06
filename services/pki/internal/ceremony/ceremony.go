@@ -134,7 +134,7 @@ func InitRoot(ctx context.Context, opts *RootOptions) (*RootResult, error) {
 
 // ReadShare parses a share file written by InitRoot.
 func ReadShare(path string) ([]byte, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
@@ -269,7 +269,7 @@ func InitBundleKey(ctx context.Context, dir string, passphrase []byte, kdf file.
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(layout.BundlePublicKeyPath(), pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}), 0o644); err != nil {
+	if err := os.WriteFile(layout.BundlePublicKeyPath(), pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}), 0o644); err != nil { //nolint:gosec // G306: public key
 		return nil, err
 	}
 	return pub, nil
@@ -370,7 +370,7 @@ func IssueBootstrap(_ context.Context, opts BootstrapOptions) (*BootstrapResult,
 	}
 	res.Certificate = cert
 	res.CertPath = filepath.Join(outDir, opts.DeviceID+".crt")
-	if err := os.WriteFile(res.CertPath, ca.EncodeChainPEM(cert, factoryCert), 0o644); err != nil {
+	if err := os.WriteFile(res.CertPath, ca.EncodeChainPEM(cert, factoryCert), 0o644); err != nil { //nolint:gosec // G306: public chain
 		return nil, err
 	}
 	res.Record = ca.NewRecord(cert, store.KindBootstrap, "", now)
@@ -379,7 +379,7 @@ func IssueBootstrap(_ context.Context, opts BootstrapOptions) (*BootstrapResult,
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(res.RecordPath, data, 0o644); err != nil {
+	if err := os.WriteFile(res.RecordPath, data, 0o644); err != nil { //nolint:gosec // G306: certificate metadata, no secrets
 		return nil, err
 	}
 	return res, nil
@@ -448,7 +448,7 @@ func IssueServer(_ context.Context, opts ServerOptions) (*ServerResult, error) {
 	if err := os.WriteFile(res.KeyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0o600); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(res.CertPath, ca.EncodeChainPEM(cert, servicesCert), 0o644); err != nil {
+	if err := os.WriteFile(res.CertPath, ca.EncodeChainPEM(cert, servicesCert), 0o644); err != nil { //nolint:gosec // G306: public chain
 		return nil, err
 	}
 	return res, nil
