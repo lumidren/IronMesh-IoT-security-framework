@@ -81,9 +81,10 @@ Values that must match across secrets:
   per-endpoint caller allowlist.
 * `POLICY_HOOK_TOKEN` = the EMQX authn/authz `X-IronMesh-Hook-Token` headers, and
   `BRIDGE_EVENTS_TOKEN` = the header of the EMQX `ironmesh_auth_events` webhook action
-  (`EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS__X-IRONMESH-HOOK-TOKEN`); both
-  are derived by the EMQX ExternalSecret. Without External Secrets put all three keys into
-  `emqx.envFromSecret` yourself.
+  (`EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS`); both are derived by the EMQX
+  ExternalSecret as whole headers maps (`{"content-type": "application/json",
+  "x-ironmesh-hook-token": "..."}`). Without External Secrets put the dashboard password and the
+  three `..._HEADERS` keys into `emqx.envFromSecret` yourself.
 * Tenant policy ownership on the PKI (`PUT /v1/tenants/{t}/...`) follows the caller identity:
   `svc-registry` (command key, enrollment) and `svc-ota` (firmware keys) Services CA client
   certificates, which `internalTls` issues to those pods.

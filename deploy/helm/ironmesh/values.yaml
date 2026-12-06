@@ -1166,10 +1166,10 @@ emqx:
   # The chart's own TLS automation is disabled; certificates are mounted explicitly below.
   ssl:
     enabled: false
-  # Secret produced by templates/externalsecret.yaml (or by hand): EMQX_DASHBOARD__DEFAULT_PASSWORD,
-  # the policy X-IronMesh-Hook-Token headers (= POLICY_HOOK_TOKEN) and the webhook action header
-  # EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS__X-IRONMESH-HOOK-TOKEN
-  # (= BRIDGE_EVENTS_TOKEN).
+  # Secret produced by templates/externalsecret.yaml (or by hand): EMQX_DASHBOARD__DEFAULT_PASSWORD
+  # and three whole headers maps (content-type + x-ironmesh-hook-token): EMQX_AUTHENTICATION__1__HEADERS
+  # and EMQX_AUTHORIZATION__SOURCES__1__HEADERS (= POLICY_HOOK_TOKEN), and
+  # EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS (= BRIDGE_EVENTS_TOKEN).
   envFromSecret: ironmesh-emqx-env
   emqxConfig:
     EMQX_CLUSTER__DISCOVERY_STRATEGY: dns
@@ -1269,7 +1269,6 @@ emqx:
     EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__CONNECTOR: ironmesh_bridge
     EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__PATH: '"/emqx/events"'
     EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__METHOD: post
-    EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS__CONTENT-TYPE: '"application/json"'
     EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__MAX_RETRIES: "3"
     EMQX_RULE_ENGINE__RULES__IRONMESH_AUTH_EVENTS__ENABLE: "true"
     EMQX_RULE_ENGINE__RULES__IRONMESH_AUTH_EVENTS__SQL: '"SELECT * FROM \"$events/client_connected\", \"$events/client_disconnected\", \"$events/client_check_authn_complete\", \"$events/client_check_authz_complete\" WHERE event = ''client.connected'' OR event = ''client.disconnected'' OR (event = ''client.check_authn_complete'' AND reason_code != ''success'') OR (event = ''client.check_authz_complete'' AND result = ''deny'')"'
