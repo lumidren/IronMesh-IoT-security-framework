@@ -33,7 +33,7 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 base64 = "0.22"
 bytes = "1"
 clap = { version = "4", features = ["derive"] }
-ed25519-dalek = { version = "2.2", features = ["rand_core"] }
+ed25519-dalek = "3"
 hex = "0.4"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "server", "http1"] }

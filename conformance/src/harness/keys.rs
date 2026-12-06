@@ -40,7 +40,10 @@ pub fn ed25519_from_pkcs8_pem(pem: &str) -> Result<SigningKey> {
 }
 
 fn random_key() -> SigningKey {
-    SigningKey::generate(&mut rand::rngs::OsRng)
+    // ed25519-dalek 3 takes a rand_core 0.10 RNG; the harness is on rand 0.8, so seed directly.
+    let mut seed = [0u8; 32];
+    rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut seed);
+    SigningKey::from_bytes(&seed)
 }
 
 impl HarnessKeys {
