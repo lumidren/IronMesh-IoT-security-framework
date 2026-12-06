@@ -776,14 +776,25 @@ jobs:
           exit "${status}"
       - name: checkov (terraform, kubernetes, dockerfiles)
         run: |
-          checkov --quiet --compact -d deploy/terraform --framework terraform
+          # Both gates run even if the first fails; their JSON reports become annotations (job
+          # logs need sign-in, annotations do not).
+          status=0
+          checkov --quiet --compact -d deploy/terraform --framework terraform \
+            -o cli -o json --output-file-path "console,${RUNNER_TEMP}/checkov-terraform.json" || status=$?
           # deploy/k8s is a throw-away dev stack (single-node Postgres/Redpanda); findings are
           # reported, the gate is the Helm chart (rendered below) and Terraform.
           checkov --quiet --compact -d deploy/k8s --framework kubernetes --soft-fail
           checkov --quiet --compact --framework dockerfile \
             -f services/pki/Dockerfile -f services/policy/Dockerfile -f services/bridge/Dockerfile \
             -f services/registry/Dockerfile -f services/ota/Dockerfile -f services/anomaly/Dockerfile \
-            -f console/Dockerfile -f deploy/docker/pki-init/Dockerfile
+            -f console/Dockerfile -f deploy/docker/pki-init/Dockerfile \
+            -o cli -o json --output-file-path "console,${RUNNER_TEMP}/checkov-dockerfile.json" || status=$?
+          if [ "${status}" -ne 0 ]; then
+            for report in "${RUNNER_TEMP}"/checkov-*.json; do
+              [ -e "${report}" ] && python3 scripts/ci/annotate.py checkov "${report}"
+            done
+          fi
+          exit "${status}"
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: v3.16.3

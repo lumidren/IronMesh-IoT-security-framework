@@ -4,6 +4,7 @@
     annotate.py bandit REPORT.json [--prefix DIR]
     annotate.py gosec REPORT.json [--prefix DIR]
     annotate.py cargo-deny REPORT.jsonl
+    annotate.py checkov REPORT.json (a file, or the directory checkov wrote results_json.json to)
     annotate.py lines LOGFILE PATTERN [--title TITLE]
 
 Paths in the reports are relative to the tool's working directory; --prefix makes them
@@ -117,6 +118,31 @@ def cargo_deny(report: str, prefix: str) -> None:
     _emit("cargo deny", findings)
 
 
+def checkov(report: str, prefix: str) -> None:
+    if os.path.isdir(report):
+        report = os.path.join(report, "results_json.json")
+    with open(report, encoding="utf-8") as fh:
+        data = json.load(fh)
+    findings: list[tuple[str, str, str, str]] = []
+    # One framework gives a report object, several give a list of them; a run without
+    # findings may give only a summary.
+    for rep in data if isinstance(data, list) else [data]:
+        if not isinstance(rep, dict):
+            continue
+        for c in (rep.get("results") or {}).get("failed_checks") or []:
+            lines_ = c.get("file_line_range") or [1]
+            path = (c.get("repo_file_path") or c.get("file_path") or "").lstrip("/")
+            findings.append(
+                (
+                    _path(prefix, path),
+                    str(lines_[0] or 1),
+                    f"checkov {c.get('check_id')}",
+                    f"{c.get('check_name', '')} [{c.get('resource', '')}]",
+                )
+            )
+    _emit("checkov", findings)
+
+
 def lines(log: str, pattern: str, title: str) -> None:
     rx = re.compile(pattern)
     with open(log, encoding="utf-8", errors="replace") as fh:
@@ -129,7 +155,7 @@ def lines(log: str, pattern: str, title: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("bandit", "gosec", "cargo-deny"):
+    for name in ("bandit", "gosec", "cargo-deny", "checkov"):
         p = sub.add_parser(name)
         p.add_argument("report")
         p.add_argument("--prefix", default="")
@@ -145,6 +171,8 @@ def main() -> int:
             gosec(args.report, args.prefix)
         elif args.cmd == "cargo-deny":
             cargo_deny(args.report, args.prefix)
+        elif args.cmd == "checkov":
+            checkov(args.report, args.prefix)
         else:
             lines(args.log, args.pattern, args.title)
     except (OSError, ValueError) as exc:
