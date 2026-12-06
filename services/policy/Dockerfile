@@ -16,4 +16,6 @@ USER nonroot:nonroot
 EXPOSE 8081
 VOLUME ["/var/lib/ironmesh/policy"]
 ENV POLICY_LISTEN=:8081 POLICY_STATE_DIR=/var/lib/ironmesh/policy
+# Distroless (no curl): the binary's own probe (as in compose).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s   CMD ["/policy", "healthcheck", "--url", "http://127.0.0.1:8081/readyz"]
 ENTRYPOINT ["/policy"]

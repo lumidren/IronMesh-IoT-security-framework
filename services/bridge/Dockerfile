@@ -15,4 +15,6 @@ COPY --from=build /out/bridge /bridge
 USER nonroot:nonroot
 EXPOSE 8082
 ENV BRIDGE_LISTEN=:8082
+# Distroless (no curl): the binary's own probe; ready = MQTT session up and Kafka reachable.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s   CMD ["/bridge", "healthcheck", "--url", "http://127.0.0.1:8082/readyz"]
 ENTRYPOINT ["/bridge"]

@@ -22,4 +22,6 @@ USER nonroot:nonroot
 EXPOSE 8443 8444
 ENV PKI_LISTEN_MTLS=:8443 PKI_LISTEN_PLAIN=:8444 PKI_CA_DIR=/pki-data
 VOLUME ["/pki-data"]
+# Distroless (no curl): the binary's own probe against the plain listener (as in compose).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s   CMD ["/usr/local/bin/pki", "healthcheck", "--url", "http://127.0.0.1:8444/readyz"]
 ENTRYPOINT ["/usr/local/bin/pki"]
