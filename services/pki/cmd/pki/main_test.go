@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -92,7 +93,8 @@ func TestRunServesAndStops(t *testing.T) {
 	t.Setenv("PKI_LOG_LEVEL", "debug")
 
 	runCtx, cancel := context.WithCancel(context.Background())
-	var out, errOut bytes.Buffer
+	// The service goroutine logs into out while this test polls it.
+	var out, errOut syncBuffer
 	done := make(chan int, 1)
 	go func() { done <- run(runCtx, &out, &errOut) }()
 	deadline := time.Now().Add(20 * time.Second)
@@ -156,4 +158,22 @@ func TestDispatchRunsService(t *testing.T) {
 	if code := dispatch(context.Background(), nil, os.LookupEnv, &out, &errOut); code != 2 {
 		t.Fatalf("code %d: %s", code, errOut.String())
 	}
+}
+
+// syncBuffer is a bytes.Buffer that one goroutine may write while another reads it.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
 }
