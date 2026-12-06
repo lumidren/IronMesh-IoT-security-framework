@@ -3,6 +3,8 @@
 # flash encryption in development mode (board stays re-flashable), DUT control channel on.
 CONFIG_IDF_TARGET="esp32s3"
 CONFIG_IRONMESH_SE_ATECC608=y
+# esp-cryptoauthlib mbedTLS wrapper (atca_mbedtls_pk_init: in-chip TLS client key), IDF 5.x
+CONFIG_ATCA_MBEDTLS_ECDSA=y
 CONFIG_IRONMESH_DUT_CONTROL=y
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_LOG_DEFAULT_LEVEL_WARN=y

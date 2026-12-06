@@ -24,7 +24,7 @@ void im_esp_hardening_init(void)
     bool sb = esp_secure_boot_enabled();
     bool fe = esp_flash_encryption_enabled();
 #if CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE
-    bool release = esp_flash_encryption_mode() == ESP_FLASH_ENC_MODE_RELEASE;
+    bool release = esp_get_flash_encryption_mode() == ESP_FLASH_ENC_MODE_RELEASE;
 #else
     bool release = false;
 #endif

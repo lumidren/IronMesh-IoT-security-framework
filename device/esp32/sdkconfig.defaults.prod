@@ -1,6 +1,8 @@
 # ---- prod: release images. Gate: tools/check_prod_config.py (CI). ----------------------------
 # The matching eFuses are burned by tools/factory_provision.py --profile prod (IRREVERSIBLE).
 CONFIG_IRONMESH_SE_ATECC608=y
+# esp-cryptoauthlib mbedTLS wrapper (atca_mbedtls_pk_init: in-chip TLS client key), IDF 5.x
+CONFIG_ATCA_MBEDTLS_ECDSA=y
 CONFIG_IRONMESH_DUT_CONTROL=n
 CONFIG_IRONMESH_REQUIRE_PQ=n
 

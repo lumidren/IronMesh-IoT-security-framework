@@ -12,7 +12,7 @@
  */
 #include <string.h>
 
-#include "atca_mbedtls_wrap.h"
+#include "mbedtls/atca_mbedtls_wrap.h" /* esp-cryptoauthlib exports cryptoauthlib/lib */
 #include "atecc_config.h"
 #include "cryptoauthlib.h"
 #include "esp_log.h"
