@@ -201,21 +201,32 @@ class KafkaEventBus:
         topics: Sequence[str],
         **security: Any,
     ) -> None:
-        self._producer = AIOKafkaProducer(
-            bootstrap_servers=bootstrap, acks="all", enable_idempotence=True, **security
-        )
-        self._consumer = AIOKafkaConsumer(
-            *topics,
-            bootstrap_servers=bootstrap,
-            group_id=group_id,
-            enable_auto_commit=False,
-            auto_offset_reset="earliest",
-            isolation_level="read_committed",
-            **security,
-        )
+        # aiokafka binds a client to the event loop running when it is constructed (0.12+ refuses
+        # construction outside one, and start() asserts the same loop), so both clients are
+        # created in start(), inside the application loop.
+        self._bootstrap = bootstrap
+        self._group_id = group_id
+        self._topics = tuple(topics)
+        self._security = security
+        self._producer_client: AIOKafkaProducer | None = None
+        self._consumer_client: AIOKafkaConsumer | None = None
+
+    @property
+    def _producer(self) -> AIOKafkaProducer:
+        if self._producer_client is None:
+            raise RuntimeError("KafkaEventBus used before start()")
+        return self._producer_client
+
+    @property
+    def _consumer(self) -> AIOKafkaConsumer:
+        if self._consumer_client is None:
+            raise RuntimeError("KafkaEventBus used before start()")
+        return self._consumer_client
 
     async def lag(self) -> dict[str, int]:
         out: dict[str, int] = {}
+        if self._consumer_client is None:
+            return out
         for tp in self._consumer.assignment():
             high = self._consumer.highwater(tp)
             if high is None:
@@ -225,12 +236,29 @@ class KafkaEventBus:
         return out
 
     async def start(self) -> None:
+        self._producer_client = AIOKafkaProducer(
+            bootstrap_servers=self._bootstrap,
+            acks="all",
+            enable_idempotence=True,
+            **self._security,
+        )
+        self._consumer_client = AIOKafkaConsumer(
+            *self._topics,
+            bootstrap_servers=self._bootstrap,
+            group_id=self._group_id,
+            enable_auto_commit=False,
+            auto_offset_reset="earliest",
+            isolation_level="read_committed",
+            **self._security,
+        )
         await self._producer.start()
         await self._consumer.start()
 
     async def stop(self) -> None:
-        await self._consumer.stop()
-        await self._producer.stop()
+        if self._consumer_client is not None:
+            await self._consumer_client.stop()
+        if self._producer_client is not None:
+            await self._producer_client.stop()
 
     async def publish(
         self,
