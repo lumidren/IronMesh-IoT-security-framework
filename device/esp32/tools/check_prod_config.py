@@ -52,7 +52,8 @@ FORBIDDEN_Y = [
     "CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT",
     "CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE",
     "CONFIG_ESP_DEBUG_OCDAWARE",
-    "CONFIG_ESP_GDBSTUB_ENABLED",
+    # CONFIG_ESP_GDBSTUB_ENABLED is a hidden, always-y option in ESP-IDF 5.3 that only offers the
+    # panic choice; the two GDB stub entry points below are what must stay off.
     "CONFIG_ESP_SYSTEM_GDBSTUB_RUNTIME",
     "CONFIG_ESP_SYSTEM_PANIC_GDBSTUB",
     "CONFIG_APPTRACE_ENABLE",
