@@ -406,11 +406,14 @@ services:
       EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE: /etc/ironmesh/emqx/broker.pem
       EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__KEYFILE: /etc/ironmesh/emqx/broker.key
       EMQX_API_KEY__BOOTSTRAP_FILE: /etc/ironmesh/emqx/api-keys.txt
-      EMQX_AUTHENTICATION__1__HEADERS__X-IRONMESH-HOOK-TOKEN: ${POLICY_HOOK_TOKEN:?}
-      EMQX_AUTHORIZATION__SOURCES__1__HEADERS__X-IRONMESH-HOOK-TOKEN: ${POLICY_HOOK_TOKEN:?}
+      # Hook tokens: each override sets the whole `headers` map as one HOCON object. A per-header
+      # variable (..._HEADERS__X-IRONMESH-HOOK-TOKEN) is not a valid env name and never reached the
+      # broker, so EMQX kept sending the emqx.conf placeholder and policy / bridge answered 401.
+      EMQX_AUTHENTICATION__1__HEADERS: '{"content-type": "application/json", "x-ironmesh-hook-token": "${POLICY_HOOK_TOKEN:?}"}'
+      EMQX_AUTHORIZATION__SOURCES__1__HEADERS: '{"content-type": "application/json", "x-ironmesh-hook-token": "${POLICY_HOOK_TOKEN:?}"}'
       # Client-event webhook action -> bridge POST /emqx/events (emqx.conf `actions.http`); must
       # equal the bridge's BRIDGE_EVENTS_TOKEN.
-      EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS__X-IRONMESH-HOOK-TOKEN: ${BRIDGE_EVENTS_TOKEN:?}
+      EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS: '{"content-type": "application/json", "x-ironmesh-hook-token": "${BRIDGE_EVENTS_TOKEN:?}"}'
       EMQX_PROMETHEUS__ENABLE_BASIC_AUTH: "false"
       # Management API / dashboard (T-76): the REST API that policy, registry and ota call shares
       # the dashboard listener, so 18083 stays on the compose network only (no host port; see

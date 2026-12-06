@@ -108,7 +108,7 @@ Kustomize ConfigMaps against those modules (CI job `infra`).
 | `PKI_REGISTRY_TOKEN`, `POLICY_REGISTRY_TOKEN`, `ANOMALY_INTERNAL_TOKEN`, `OTA_REGISTRY_TOKEN` | the `pki`, `policy`, `anomaly`, `ota` entries of `REGISTRY_INTERNAL_TOKENS` (four distinct tokens) |
 | `PKI_POLICY_TOKEN`, `PKI_POLICY_HMAC_KEY` | `POLICY_PKI_TOKEN`, `POLICY_PKI_HMAC_SECRET` |
 | `POLICY_HOOK_TOKEN` | the EMQX authn/authz `X-IronMesh-Hook-Token` headers |
-| `BRIDGE_EVENTS_TOKEN` | the EMQX `ironmesh_auth_events` action header (`EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS__X-IRONMESH-HOOK-TOKEN`) |
+| `BRIDGE_EVENTS_TOKEN` | the EMQX `ironmesh_auth_events` action header (set through `EMQX_ACTIONS__HTTP__IRONMESH_AUTH_EVENTS__PARAMETERS__HEADERS`) |
 | `PKI_DB_PASSWORD`, `PKI_DB_OWNER_PASSWORD` | `pki_app` (`PKI_DATABASE_URL`) and `pki_owner` (`PKI_MIGRATION_DATABASE_URL`) |
 
 An `.env` generated before a variable was introduced lacks it, and `docker compose` stops with
