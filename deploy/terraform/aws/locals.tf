@@ -45,7 +45,6 @@ locals {
   service_account_names = { for s in local.irsa_services : s => "${var.irsa_service_account_prefix}-${s}" }
 
   external_secrets_role_name = "${local.name_prefix}-irsa-external-secrets"
-  external_secrets_role_arn  = "arn:${local.partition}:iam::${local.account_id}:role/${local.external_secrets_role_name}"
   ceremony_role_name         = "${local.name_prefix}-ca-ceremony"
   ceremony_role_arn          = "arn:${local.partition}:iam::${local.account_id}:role/${local.ceremony_role_name}"
   eks_cluster_role_name      = "${local.cluster_name}-cluster"
