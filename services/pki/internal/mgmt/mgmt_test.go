@@ -251,7 +251,7 @@ func TestCertificateEndpoints(t *testing.T) {
 	if resp, _ := do(t, e.admin, http.MethodPost, base+"/v1/certificates/xyz/revoke", nil, nil); resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("revoke bad serial: %d", resp.StatusCode)
 	}
-	resp, body = do(t, e.admin, http.MethodGet, base+"/v1/certificates/"+serial, nil, nil)
+	_, body = do(t, e.admin, http.MethodGet, base+"/v1/certificates/"+serial, nil, nil)
 	if json.Unmarshal(body, &view) != nil || view["status"] != "revoked" || view["revocation"] == nil {
 		t.Fatalf("GET revoked: %s", body)
 	}
@@ -311,7 +311,7 @@ func TestCertificateEndpoints(t *testing.T) {
 		t.Fatal("expiring gauge not updated")
 	}
 	// Expired certificates report status expired.
-	resp, body = do(t, e.admin, http.MethodGet, base+"/v1/certificates/"+soon.Serial, nil, nil)
+	_, _ = do(t, e.admin, http.MethodGet, base+"/v1/certificates/"+soon.Serial, nil, nil)
 	e.p.Advance(13 * time.Hour)
 	_, body = do(t, e.admin, http.MethodGet, base+"/v1/certificates/"+soon.Serial, nil, nil)
 	_ = json.Unmarshal(body, &view)

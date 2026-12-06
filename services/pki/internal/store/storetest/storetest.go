@@ -234,7 +234,7 @@ func testOutbox(t *testing.T, s store.Store) {
 
 	// Claim: due rows only, oldest first, limit honoured, leased.
 	got, err := s.ClaimOutbox(ctx, now, 30*time.Second, 1)
-	if err != nil || len(got) != 1 || got[0].EventID != "e1" || string(got[0].Payload) != string(e1.Payload) || got[0].TenantID != tenantA {
+	if err != nil || len(got) != 1 || got[0].EventID != "e1" || !bytes.Equal(got[0].Payload, e1.Payload) || got[0].TenantID != tenantA {
 		t.Fatalf("ClaimOutbox(limit 1) = %+v, %v", got, err)
 	}
 	got, err = s.ClaimOutbox(ctx, now, 30*time.Second, 10)

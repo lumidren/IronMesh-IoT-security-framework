@@ -317,7 +317,7 @@ func TestHTTPEndpoints(t *testing.T) {
 	fake := *dev.Cert
 	fake.SerialNumber = big
 	unknownReq := request(t, &fake, p.Device.Certificate(), nil)
-	resp, data = post(t, unknownReq, ocsp.ContentTypeRequest)
+	_, data = post(t, unknownReq, ocsp.ContentTypeRequest)
 	if parsed, err := xocsp.ParseResponse(data, p.Device.Certificate()); err != nil || parsed.Status != xocsp.Unknown {
 		t.Fatalf("unknown serial: %v", err)
 	}

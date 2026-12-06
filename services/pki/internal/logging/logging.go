@@ -86,7 +86,7 @@ func ParseTraceparent(h string) (traceID, spanID string, ok bool) {
 
 func isHex(s string) bool {
 	for _, c := range s {
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') && (c < 'A' || c > 'F') {
 			return false
 		}
 	}
@@ -113,6 +113,7 @@ type statusWriter struct {
 	status int
 }
 
+// WriteHeader records the status code and forwards it to the wrapped writer.
 func (s *statusWriter) WriteHeader(code int) {
 	s.status = code
 	s.ResponseWriter.WriteHeader(code)

@@ -195,7 +195,7 @@ func (p *Provider) Open(_ context.Context, path string) (kms.Signer, error) {
 
 // Load decrypts and returns the private key stored at path.
 func (p *Provider) Load(path string) (crypto.Signer, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("file kms: read key file: %w", err)
 	}

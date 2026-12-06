@@ -191,7 +191,8 @@ func mul(a, b byte) byte {
 
 // inverse returns a^-1 in GF(2^8) via a^(254) (Fermat), which is constant time.
 func inverse(a byte) byte {
-	// a^254 = a^(2+4+8+16+32+64+128)
+	// The exponent 254 is the sum of 2, 4, 8, 16, 32, 64 and 128, so a^254 is the product of
+	// the seven successive squares a^2, a^4, ..., a^128.
 	result := byte(1)
 	pow := a
 	for i := 0; i < 8; i++ {

@@ -1,11 +1,13 @@
 package ca
 
 import (
+	"bytes"
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 // EncodeCertPEM returns the PEM encoding of one certificate.
@@ -15,11 +17,11 @@ func EncodeCertPEM(cert *x509.Certificate) []byte {
 
 // EncodeChainPEM concatenates the PEM encodings of certs.
 func EncodeChainPEM(certs ...*x509.Certificate) []byte {
-	var out []byte
+	parts := make([][]byte, 0, len(certs))
 	for _, c := range certs {
-		out = append(out, EncodeCertPEM(c)...)
+		parts = append(parts, EncodeCertPEM(c))
 	}
-	return out
+	return bytes.Join(parts, nil)
 }
 
 // ParseCertsPEM parses every CERTIFICATE block in data.
@@ -57,7 +59,7 @@ func ParseCertPEM(data []byte) (*x509.Certificate, error) {
 
 // LoadCertPEM reads and parses the first certificate in a PEM file.
 func LoadCertPEM(path string) (*x509.Certificate, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +68,7 @@ func LoadCertPEM(path string) (*x509.Certificate, error) {
 
 // LoadCertsPEM reads and parses all certificates in a PEM file.
 func LoadCertsPEM(path string) ([]*x509.Certificate, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}

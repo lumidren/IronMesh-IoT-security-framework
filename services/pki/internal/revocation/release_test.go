@@ -222,7 +222,7 @@ func TestReleaseFanOut(t *testing.T) {
 	p := testutil.New(t)
 	key := []byte("fanout-key")
 	replicas := []*policyReplica{newPolicyReplica(t, 0, key), newPolicyReplica(t, 1, key), newPolicyReplica(t, 0, key)}
-	var addrs []string
+	addrs := make([]string, 0, len(replicas))
 	for _, r := range replicas {
 		addrs = append(addrs, addrOf(t, r.URL))
 	}

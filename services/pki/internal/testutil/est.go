@@ -215,7 +215,7 @@ func TPMEvidence(t testing.TB, opts TPMQuoteOptions) map[int]any {
 
 // GoldenPCRDigest returns a deterministic PCR digest for tests.
 func GoldenPCRDigest() []byte {
-	return attest.PCRDigest(bytes.Repeat([]byte{0}, 32), bytes.Repeat([]byte{2}, 32), bytes.Repeat([]byte{4}, 32), bytes.Repeat([]byte{7}, 32))
+	return attest.PCRDigest(make([]byte, 32), bytes.Repeat([]byte{2}, 32), bytes.Repeat([]byte{4}, 32), bytes.Repeat([]byte{7}, 32))
 }
 
 // EnrollResponse is the parsed outcome of simpleenroll/simplereenroll.

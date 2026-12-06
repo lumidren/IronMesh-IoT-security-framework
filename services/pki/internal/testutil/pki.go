@@ -94,7 +94,7 @@ func New(t testing.TB) *PKI {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var pins [][]byte
+	pins := make([][]byte, 0, 2)
 	for _, c := range []*x509.Certificate{p.Services.Certificate(), rootCert} {
 		pin, err := ca.SPKIPin(c.PublicKey)
 		if err != nil {

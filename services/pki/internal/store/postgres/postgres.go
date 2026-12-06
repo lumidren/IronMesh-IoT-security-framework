@@ -18,8 +18,6 @@ import (
 	"github.com/lumidren/IoT-Security-Framework/services/pki/internal/store"
 )
 
-type commandTag = pgconn.CommandTag
-
 // Store is a Postgres-backed store.Store.
 type Store struct {
 	pool *pgxpool.Pool

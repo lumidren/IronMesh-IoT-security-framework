@@ -9,6 +9,7 @@
 package ocsp
 
 import (
+	"bytes"
 	"context"
 	"crypto"
 	"crypto/ecdsa"
@@ -188,7 +189,8 @@ func (r *Responder) write(w http.ResponseWriter, resp []byte, status string) {
 	r.opts.Metrics.OCSPRequests.WithLabelValues(status).Inc()
 	w.Header().Set("Content-Type", ContentTypeResponse)
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(resp)
+	// A DER OCSP response served as application/ocsp-response (and nosniff), never HTML.
+	_, _ = w.Write(resp) //nolint:gosec // G705 false positive: binary DER body, not markup
 }
 
 // Respond produces the DER OCSPResponse for a DER request. The second return
@@ -283,5 +285,5 @@ func (r *Responder) issuerMatches(pr *ParsedRequest) bool {
 	nh.Write(issuer.RawSubject)
 	kh := newHash(pr.Hash)
 	kh.Write(pk)
-	return string(nh.Sum(nil)) == string(pr.IssuerNameHash) && string(kh.Sum(nil)) == string(pr.IssuerKeyHash)
+	return bytes.Equal(nh.Sum(nil), pr.IssuerNameHash) && bytes.Equal(kh.Sum(nil), pr.IssuerKeyHash)
 }

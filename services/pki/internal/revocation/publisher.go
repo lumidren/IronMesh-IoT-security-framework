@@ -360,7 +360,7 @@ func (p *HTTPPublisher) deliver(ctx context.Context, client *http.Client, body [
 			continue
 		}
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		switch {
 		case resp.StatusCode >= 200 && resp.StatusCode < 300:
 			return nil

@@ -158,7 +158,7 @@ func Run(ctx context.Context, opts Options) error {
 	}
 	plainLn, err := net.Listen("tcp", opts.PlainAddr)
 	if err != nil {
-		mtlsLn.Close()
+		_ = mtlsLn.Close()
 		return err
 	}
 	mtlsSrv := &http.Server{Handler: opts.MTLSHandler, TLSConfig: opts.TLS, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second}

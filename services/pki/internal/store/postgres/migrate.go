@@ -59,11 +59,6 @@ func loadMigrations(fsys fs.FS) ([]Migration, error) {
 	return out, nil
 }
 
-// execer is satisfied by *pgxpool.Pool, *pgx.Conn and pgx.Tx.
-type execer interface {
-	Exec(ctx context.Context, sql string, args ...any) (commandTag, error)
-}
-
 // Migrate applies pending migrations inside one transaction guarded by an
 // advisory lock so concurrent replicas do not race.
 func (s *Store) Migrate(ctx context.Context) error {

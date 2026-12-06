@@ -95,7 +95,7 @@ func TestHarness(t *testing.T) {
 	if WaitContext(t).Err() != nil {
 		t.Fatal("WaitContext")
 	}
-	if NewDeviceID(t) == NewDeviceID(t) {
+	if a, b := NewDeviceID(t), NewDeviceID(t); a == b {
 		t.Fatal("device ids must differ")
 	}
 }

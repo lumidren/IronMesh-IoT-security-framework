@@ -71,13 +71,10 @@ func (h *Handler) releaseDevice(w http.ResponseWriter, r *http.Request, p *Princ
 		return
 	}
 	var errs []fieldError
-	switch {
-	case body.TenantID == nil:
+	if body.TenantID == nil {
 		errs = append(errs, fieldError{Field: "tenant_id", Detail: "required"})
-	default:
-		if err := ca.ValidateTenantID(*body.TenantID); err != nil {
-			errs = append(errs, fieldError{Field: "tenant_id", Detail: err.Error()})
-		}
+	} else if err := ca.ValidateTenantID(*body.TenantID); err != nil {
+		errs = append(errs, fieldError{Field: "tenant_id", Detail: err.Error()})
 	}
 	if len(body.Note) > maxReleaseNote {
 		errs = append(errs, fieldError{Field: "note", Detail: "at most 1024 bytes"})

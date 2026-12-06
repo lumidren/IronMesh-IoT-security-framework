@@ -125,7 +125,7 @@ func InitRoot(ctx context.Context, opts *RootOptions) (*RootResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(res.CertPath, ca.EncodeCertPEM(cert), 0o644); err != nil {
+	if err := os.WriteFile(res.CertPath, ca.EncodeCertPEM(cert), 0o644); err != nil { //nolint:gosec // G306: certificates are public
 		return nil, err
 	}
 	res.Certificate, res.KeyID = cert, signer.KeyID()
@@ -230,7 +230,7 @@ func InitIntermediate(ctx context.Context, opts IntermediateOptions) (*x509.Cert
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(layout.CertPath(opts.Kind), ca.EncodeCertPEM(cert), 0o644); err != nil {
+	if err := os.WriteFile(layout.CertPath(opts.Kind), ca.EncodeCertPEM(cert), 0o644); err != nil { //nolint:gosec // G306: certificates are public
 		return nil, err
 	}
 	return cert, writeChain(layout)
@@ -249,7 +249,7 @@ func writeChain(layout ca.Layout) error {
 	if len(certs) == 0 {
 		return nil
 	}
-	return os.WriteFile(layout.ChainPath(), ca.EncodeChainPEM(certs...), 0o644)
+	return os.WriteFile(layout.ChainPath(), ca.EncodeChainPEM(certs...), 0o644) //nolint:gosec // G306: public chain
 }
 
 // InitBundleKey creates the Ed25519 bundle signing key (file backend) and

@@ -187,7 +187,7 @@ func tenantFrom(w http.ResponseWriter, r *http.Request) (string, bool) {
 // the service defaults) and stores it. A process-wide lock serializes the
 // read-modify-write so concurrent owners of different fields cannot lose
 // each other's updates within one replica.
-func (h *Handler) updateTenantPolicy(ctx context.Context, tenant string, mod func(*store.TenantPolicy)) (*store.TenantPolicy, error) {
+func (h *Handler) updateTenantPolicy(ctx context.Context, tenant string, mod func(*store.TenantPolicy)) error {
 	h.tenantMu.Lock()
 	defer h.tenantMu.Unlock()
 	pol, err := h.cfg.Store.GetTenantPolicy(ctx, tenant)
@@ -195,15 +195,12 @@ func (h *Handler) updateTenantPolicy(ctx context.Context, tenant string, mod fun
 	case errors.Is(err, store.ErrNotFound):
 		pol = &store.TenantPolicy{TenantID: tenant, AllowSoftwareKeys: h.cfg.DefaultAllowSoftwareKeys}
 	case err != nil:
-		return nil, err
+		return err
 	}
 	mod(pol)
 	pol.TenantID = tenant
 	pol.UpdatedAt = h.cfg.Clock().UTC()
-	if err := h.cfg.Store.PutTenantPolicy(ctx, pol); err != nil {
-		return nil, err
-	}
-	return pol, nil
+	return h.cfg.Store.PutTenantPolicy(ctx, pol)
 }
 
 func (h *Handler) finishUpdate(w http.ResponseWriter, r *http.Request, p *Principal, tenant, action string, err error, attrs ...any) {
@@ -240,7 +237,7 @@ func (h *Handler) putCommandKey(w http.ResponseWriter, r *http.Request, p *Princ
 			fieldError{Field: "public_key_b64", Detail: fmt.Sprintf("decoded to %d bytes; want %d", len(key), ed25519.PublicKeySize)})
 		return
 	}
-	_, err = h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.TenantCmdPubKey = key })
+	err = h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.TenantCmdPubKey = key })
 	h.finishUpdate(w, r, p, tenant, "pki.tenant_policy.command_key.set", err, "key_sha256_prefix", fingerprint(key))
 }
 
@@ -296,7 +293,7 @@ func (h *Handler) putFirmwareKeys(w http.ResponseWriter, r *http.Request, p *Pri
 	for i, k := range keys {
 		prints[i] = fingerprint(k)
 	}
-	_, err := h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.FwSigningPubKeys = keys })
+	err := h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.FwSigningPubKeys = keys })
 	h.finishUpdate(w, r, p, tenant, "pki.tenant_policy.firmware_keys.set", err, "key_sha256_prefixes", prints)
 }
 
@@ -315,7 +312,7 @@ func (h *Handler) putEnrollment(w http.ResponseWriter, r *http.Request, p *Princ
 		return
 	}
 	allow := *body.AllowSoftwareKeys
-	_, err := h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.AllowSoftwareKeys = allow })
+	err := h.updateTenantPolicy(r.Context(), tenant, func(tp *store.TenantPolicy) { tp.AllowSoftwareKeys = allow })
 	h.finishUpdate(w, r, p, tenant, "pki.tenant_policy.enrollment.set", err, "allow_software_keys", allow)
 }
 

@@ -221,7 +221,7 @@ func NewFakePolicy(t testing.TB, failures int) *FakePolicy {
 		})
 		w.WriteHeader(http.StatusAccepted)
 	}))
-	t.Cleanup(fp.Server.Close)
+	t.Cleanup(fp.Close)
 	return fp
 }
 
