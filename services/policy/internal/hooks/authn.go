@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -398,12 +399,22 @@ func issuedByAny(cert *x509.Certificate, cas []*x509.Certificate) bool {
 	return false
 }
 
+// parseCertPEM parses the client certificate of the authn body. EMQX 5.8 renders ${cert_pem} as
+// the base64 of the DER certificate without PEM armour (emqx_auth_utils:render_var applies
+// base64:encode to the raw peercert), so that form is accepted next to a PEM block.
 func parseCertPEM(s string) (*x509.Certificate, error) {
-	block, _ := pem.Decode([]byte(s))
-	if block == nil || block.Type != "CERTIFICATE" {
-		return nil, errors.New("not a PEM certificate")
+	if strings.Contains(s, "-----BEGIN") {
+		block, _ := pem.Decode([]byte(s))
+		if block == nil || block.Type != "CERTIFICATE" {
+			return nil, errors.New("not a PEM certificate")
+		}
+		return x509.ParseCertificate(block.Bytes)
 	}
-	return x509.ParseCertificate(block.Bytes)
+	der, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(s), ""))
+	if err != nil {
+		return nil, errors.New("neither a PEM certificate nor base64 DER")
+	}
+	return x509.ParseCertificate(der)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

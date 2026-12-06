@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -427,6 +428,21 @@ func TestDecideWithCertPEM(t *testing.T) {
 	if _, reason := env.authn.Decide(context.Background(), req); reason != "cert_pem_invalid" {
 		t.Errorf("not pem: %s", reason)
 	}
+	req.CertPEM = "AAAA"
+	if _, reason := env.authn.Decide(context.Background(), req); reason != "cert_pem_invalid" {
+		t.Errorf("base64 that is not DER: %s", reason)
+	}
+	// EMQX 5.8 renders ${cert_pem} as base64(DER) without PEM armour.
+	block, _ := pem.Decode([]byte(makeDeviceCert(t, dev, []string{tenant}, notAfter, 0xabd)))
+	req.CertPEM = base64.StdEncoding.EncodeToString(block.Bytes)
+	if resp, reason := env.authn.Decide(context.Background(), req); reason != "allow" || resp.ExpireAt == nil {
+		t.Errorf("base64 DER cert_pem: %+v %s", resp, reason)
+	}
+	env.revoked.serials["abd"] = true
+	if _, reason := env.authn.Decide(context.Background(), req); reason != "revoked_serial" {
+		t.Errorf("serial from base64 DER cert_pem should be checked: %s", reason)
+	}
+	delete(env.revoked.serials, "abd")
 	// The PEM subject overrides the textual subject: a bootstrap OU inside the cert is caught.
 	req.CertPEM = makeDeviceCert(t, dev, []string{"bootstrap:" + tenant}, notAfter, 3)
 	if _, reason := env.authn.Decide(context.Background(), req); reason != "bootstrap_cert" {
