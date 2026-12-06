@@ -340,7 +340,8 @@ def create_app(
         if engine is not None:
             from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 
-            SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)
+            # 0.67b1 ships py.typed with an unannotated __init__; older releases are untyped.
+            SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)  # type: ignore[no-untyped-call, unused-ignore]
     except Exception as exc:  # pragma: no cover - instrumentation is best effort
         log.warning("otel_instrumentation_failed", error=repr(exc))
     return app
