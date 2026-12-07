@@ -11,7 +11,7 @@ COPY services/pki/ ./
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go build -ldflags="-s -w" -o /out/pkictl ./cmd/pkictl
 
-FROM alpine:3.20
+FROM alpine:3.24
 LABEL org.opencontainers.image.title="ironmesh-pki-init" \
       org.opencontainers.image.description="Development PKI bootstrap for the IronMesh compose stack" \
       org.opencontainers.image.source="https://github.com/lumidren/IoT-Security-Framework"

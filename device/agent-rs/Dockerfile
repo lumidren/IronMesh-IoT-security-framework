@@ -1,7 +1,7 @@
 # Virtual fleet simulator image (multi-stage, distroless, non-root).
 #   docker build -t ironmesh-fleet -f device/agent-rs/Dockerfile device/agent-rs
 #   docker run --rm -v $PWD/fleet:/fleet ironmesh-fleet run --dir /fleet --config /fleet/fleet.toml
-FROM rust:1.99.1-bookworm AS build
+FROM rust:1.100.0-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
 COPY src ./src
